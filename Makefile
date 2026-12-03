@@ -1,29 +1,23 @@
-PYTHON = .venv/bin/python
-PIP = .venv/bin/pip
-MAIN = 
-
-VENV = .venv/.installed
-
 .PHONY: install run debug clean lint lint-strict
 
-install: $(VENV)
+install:
+	uv sync
 
-$(VENV): requirements.txt
-	$(PIP) install -r requirements.txt
+run:
+	uv run python -m src
 
-run: $(VENV)
-	$(PYTHON) $(MAIN)
+debug:
+	uv run python -m pdb src/__main__.py
 
-debug: $(VENV)
-	$(PYTHON) -m pdb $(MAIN)
+clean:
+	rm -rf .venv
+	rm -rf __pycache__ src/__pycache__
+	rm -rf .mypy_cache .pytest_cache .ruff_cache
 
-clean: rm -rf .venv
+lint:
+	uv run flake8 .
+	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-lint: $(VENV)
-	.venv/bin/flake8 .
-	.venv/bin/mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-
-lint-strict: $(VENV)
-	.venv/bin/flake8 .
-	.venv/bin/mypy . --strict
-
+lint-strict:
+	uv run flake8 .
+	uv run mypy . --strict

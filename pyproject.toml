@@ -1,0 +1,20 @@
+[project]
+name = "call-me-maybe"
+version = "0.1.0"
+description = "A function-calling system using a small language model"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pydantic",
+]
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "mypy",
+]
+
+[tool.uv]
+package = false
+
+
