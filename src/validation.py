@@ -1,10 +1,13 @@
-from pydantic import BaseModel
+from typing import Any
+from pydantic import BaseModel, ValidationError
+
 
 class ParameterDefinition(BaseModel):
     type: str
 
+
 class Prompt(BaseModel):
-    prompt: str 
+    prompt: str
 
 
 class FunctionDefinition(BaseModel):
@@ -20,27 +23,37 @@ class FunctionCall(BaseModel):
     parameters: dict[str, object]
 
 
-def calling_checker(data):
+def calling_checker(data: list[dict[str, Any]]) -> list[Prompt]:
     prompts = []
-    for item in data:
-        prompt = Prompt.model_validate(item)
-        prompts.append(prompt)
+    try:
+        for item in data:
+            prompt = Prompt.model_validate(item)
+            prompts.append(prompt)
+    except ValidationError as e:
+        raise ValueError(f"Invalid prompt data: {e}") from e
 
     return prompts
 
-def definition_checker(data):
+
+def definition_checker(data: list[dict[str, Any]]) -> list[FunctionDefinition]:
     functions = []
-    for item in data:
-        function = FunctionDefinition.model_validate(item)
-        functions.append(function)
+    try:
+        for item in data:
+            function = FunctionDefinition.model_validate(item)
+            functions.append(function)
+    except ValidationError as e:
+        raise ValueError(f"Invalid function definition data: {e}") from e
 
     return functions
 
-def output_checker(data):
+
+def output_checker(data: list[dict[str, Any]]) -> list[FunctionCall]:
     outputs = []
-    for item in data:
-        output = FunctionCall.model_validate(item)
-        outputs.append(output)
+    try:
+        for item in data:
+            output = FunctionCall.model_validate(item)
+            outputs.append(output)
+    except ValidationError as e:
+        raise ValueError(f"Invalid output data: {e}") from e
 
     return outputs
-
