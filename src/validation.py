@@ -30,7 +30,12 @@ def calling_checker(data: list[dict[str, Any]]) -> list[Prompt]:
             prompt = Prompt.model_validate(item)
             prompts.append(prompt)
     except ValidationError as e:
-        raise ValueError(f"Invalid prompt data: {e}") from e
+        error = e.errors()[0]
+        field = ".".join(str(x) for x in error["loc"])
+        raise ValueError(
+                f"Invalid prompt data: "
+                f"{field} - {error['msg']}"
+                ) from e
 
     return prompts
 
@@ -42,7 +47,12 @@ def definition_checker(data: list[dict[str, Any]]) -> list[FunctionDefinition]:
             function = FunctionDefinition.model_validate(item)
             functions.append(function)
     except ValidationError as e:
-        raise ValueError(f"Invalid function definition data: {e}") from e
+        error = e.errors()[0]
+        field = ".".join(str(x) for x in error["loc"])
+        raise ValueError(
+                f"Invalid function definition data: "
+                f"{field} - {error['msg']}"
+                ) from e
 
     return functions
 
@@ -54,6 +64,11 @@ def output_checker(data: list[dict[str, Any]]) -> list[FunctionCall]:
             output = FunctionCall.model_validate(item)
             outputs.append(output)
     except ValidationError as e:
-        raise ValueError(f"Invalid output data: {e}") from e
+        error = e.errors()[0]
+        field = ".".join(str(x) for x in error["loc"])
+        raise ValueError(
+                f"Invalid output data: "
+                f"{field} - {error['msg']}"
+                ) from e
 
     return outputs

@@ -13,6 +13,7 @@ clean:
 	rm -rf .venv
 	rm -rf __pycache__ src/__pycache__
 	rm -rf .mypy_cache .pytest_cache .ruff_cache
+	rm -f data/output/function_calls.json
 
 lint:
 	uv run flake8 src/
