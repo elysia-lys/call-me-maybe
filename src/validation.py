@@ -14,7 +14,7 @@ class FunctionDefinition(BaseModel):
     name: str
     description: str
     parameters: dict[str, ParameterDefinition]
-    returns: ParameterDefinition
+    returns: ParameterDefinition | None = None
 
 
 class FunctionCall(BaseModel):
